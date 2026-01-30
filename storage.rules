@@ -1,0 +1,25 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Profiles: Anyone can read, only owner can write
+    match /profiles/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Chat Media: Participants can read/write
+    match /chat_media/{chatId}/{allPaths=**} {
+      allow read: if request.auth != null && (
+        chatId.split('_').hasAny([request.auth.uid])
+      );
+      allow write: if request.auth != null && (
+        chatId.split('_').hasAny([request.auth.uid])
+      );
+    }
+
+    // Default: Allow authenticated read
+    match /{allPaths=**} {
+      allow read: if request.auth != null;
+    }
+  }
+}

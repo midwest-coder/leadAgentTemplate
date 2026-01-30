@@ -1,0 +1,7 @@
+{
+  "name": "EstatePro AI - Modern Real Estate Platform",
+  "description": "A comprehensive real estate application with high-performance client search (Zillow-style) and a robust agent CRM with AI-powered lead generation and listing insights.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
