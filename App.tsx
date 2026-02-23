@@ -1,12 +1,13 @@
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { Search, Map as MapIcon, List as ListIcon, SlidersHorizontal, Heart, ChevronLeft, Mail, Lock, User as UserIcon, ArrowRight, Home, Sparkles, Building2, Globe, CheckCircle2, LogOut, ChevronRight, Settings, Bell, ShieldCheck, Navigation, Camera, Phone, Award, Star, TrendingUp, Inbox, MessageCircle, Eye, EyeOff, Check } from 'lucide-react';
-import { AppRole, Listing, ClientProfile } from './types';
-import { MOCK_LISTINGS, MOCK_LEADS } from './constants';
+import { Search, Map as MapIcon, List as ListIcon, SlidersHorizontal, Heart, ChevronLeft, Mail, Lock, User as UserIcon, ArrowRight, Home, Sparkles, Building2, Globe, CheckCircle2, LogOut, ChevronRight, Settings, Bell, ShieldCheck, Navigation, Camera, Phone, Award, Star, TrendingUp, Inbox, MessageCircle, Eye, EyeOff, Check, X, Trash2 } from 'lucide-react';
+import { AppRole, Listing, ClientProfile, Appointment, AgentAvailability } from './types';
+import { MOCK_LISTINGS, MOCK_LEADS, MOCK_APPOINTMENTS } from './constants';
 import { TopNav, BottomNav } from './components/Layout';
-import { ListingCard, ListingDetails } from './components/PropertyUI';
+import { ListingCard, ListingDetails, SharedListingView } from './components/PropertyUI';
 import { InteractiveMap } from './components/PropertyMap';
 import { AgentDashboard, ClientList, LeadCenter } from './components/AgentUI';
+import { ScheduleView } from './components/ScheduleUI';
 import { FiltersPage } from './components/Modals';
 import { ChatWindow, MessageInbox } from './components/MessagingUI';
 
@@ -24,7 +25,7 @@ import {
   browserLocalPersistence,
   browserSessionPersistence
 } from "firebase/auth";
-import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, collection, query, where, limit, getDocs, Timestamp } from "firebase/firestore";
+import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, collection, query, where, limit, getDocs, Timestamp, addDoc } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 // CONFIG: Designated agent email
@@ -220,12 +221,13 @@ const SplashScreen = ({ onBegin, onLogin, agentData }: { onBegin: () => void, on
               ))}
             </div>
           </div>
-          <button onClick={onBegin} className="w-[70%] group flex items-center justify-between gap-4 bg-gradient-to-r from-blue-600 to-emerald-500 text-white px-6 py-4 rounded-2xl font-black text-sm shadow-xl shadow-emerald-900/20 hover:brightness-110 active:scale-95 transition-all">
+          <button onClick={onBegin} className="w-[80%] group flex items-center justify-between gap-4 bg-gradient-to-r from-blue-600 to-emerald-500 text-white px-8 h-16 rounded-2xl font-black text-base shadow-xl shadow-emerald-900/20 hover:brightness-110 active:scale-95 transition-all">
             <span className="tracking-tight text-base">Begin Your Search</span>
             <div className="relative">
-              <div className="absolute inset-0 bg-white/40 rounded-full animate-ping opacity-20" style={{ animationDuration: '3s' }} />
-              <div className="relative w-10 h-10 rounded-full bg-white/20 flex items-center justify-center group-hover:translate-x-1 transition-transform border border-white/10 backdrop-blur-sm">
-                <ArrowRight className="w-5 h-5 text-white" />
+              <div className="absolute inset-0 bg-white/40 rounded-full animate-ping opacity-20" style={{ animationDuration: '2s' }} />
+              <div className="absolute inset-0 bg-white/40 rounded-full animate-ping opacity-20 delay-700" style={{ animationDuration: '2s', animationDelay: '1s' }} />
+              <div className="relative w-8 h-8 rounded-full bg-white/20 flex items-center justify-center border border-white/10 backdrop-blur-sm">
+                <ArrowRight className="w-4 h-4 text-white group-hover:scale-110 transition-transform duration-500 ease-in-out" />
               </div>
             </div>
           </button>
@@ -356,7 +358,7 @@ const AuthScreen = ({ onBack, agentName, initialIsLogin = true }: { onBack: () =
              </button>
           </div>
 
-          <button disabled={loading} className="w-full bg-gradient-to-r from-blue-600 to-emerald-500 text-white py-3.5 rounded-xl font-black text-sm active:scale-95 transition-all shadow-xl shadow-emerald-500/10 hover:brightness-110">
+          <button disabled={loading} className="w-full bg-gradient-to-r from-blue-600 to-emerald-500 text-white h-14 rounded-xl font-black text-sm active:scale-95 transition-all shadow-xl shadow-emerald-500/10 hover:brightness-110">
             {loading ? 'Working...' : (isLogin ? 'Sign In' : 'Sign Up')}
           </button>
         </form>
@@ -375,7 +377,7 @@ const AuthScreen = ({ onBack, agentName, initialIsLogin = true }: { onBack: () =
             type="button"
             onClick={handleGoogleLogin} 
             disabled={loading}
-            className="w-full bg-white text-slate-900 py-3 rounded-xl font-black text-xs active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2 hover:bg-slate-50"
+            className="w-full bg-white text-slate-900 h-14 rounded-xl font-black text-xs active:scale-95 transition-all shadow-lg flex items-center justify-center gap-2 hover:bg-slate-50"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -392,35 +394,78 @@ const AuthScreen = ({ onBack, agentName, initialIsLogin = true }: { onBack: () =
   );
 };
 
-const ClientSearchScreen = ({ onSave, onInquire, savedIds, inquiredIds }: { onSave: (id: string) => void, onInquire: (id: string) => void, savedIds: string[], inquiredIds: string[] }) => {
+const INITIAL_FILTERS = {
+  priceMin: 0,
+  priceMax: 10000000,
+  types: ['House', 'Condo', 'Townhouse', 'Land'], // All selected by default
+  beds: 0,
+  baths: 0,
+  sqftMin: 0,
+  sqftMax: 10000,
+  stories: 'All',
+  hoaMax: 10000,
+  // Toggles
+  hasPool: false,
+  hasGarage: false,
+  hasView: false
+};
+
+const ClientSearchScreen = ({ onSave, onInquire, onSchedule, savedIds, inquiredIds }: { onSave: (id: string) => void, onInquire: (id: string) => void, onSchedule: (l: Listing) => void, savedIds: string[], inquiredIds: string[] }) => {
   const [viewMode, setViewMode] = useState<'map' | 'list'>('list');
   const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
   const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState({ priceMin: 0, priceMax: 10000000, type: 'All', beds: 0, baths: 0, sqft: 0, stories: 'All' });
+  const [filters, setFilters] = useState(INITIAL_FILTERS);
 
   const filteredListings = useMemo(() => {
     return MOCK_LISTINGS.filter(l => {
+      // Price
       if (l.price < filters.priceMin || l.price > filters.priceMax) return false;
-      if (filters.type !== 'All' && l.type !== filters.type) return false;
+      
+      // Type (Multi-select)
+      if (filters.types.length > 0 && !filters.types.includes(l.type)) return false;
+      
+      // Beds & Baths (Greater than or equal)
+      if (l.beds < filters.beds) return false;
+      if (l.baths < filters.baths) return false;
+
+      // Sqft Range
+      if (l.sqft < filters.sqftMin || l.sqft > filters.sqftMax) return false;
+
+      // Features / Amenities Toggles
+      if (filters.hasPool && !l.features.some(f => f.toLowerCase().includes('pool'))) return false;
+      if (filters.hasGarage && !l.features.some(f => f.toLowerCase().includes('garage') || f.toLowerCase().includes('parking'))) return false;
+      if (filters.hasView && !l.features.some(f => f.toLowerCase().includes('view'))) return false;
+
       return true;
     });
   }, [filters]);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-140px)] bg-slate-50 relative overflow-hidden">
-      <div className="px-4 py-2 flex gap-2 bg-white border-b border-slate-100 z-20">
-        <div className="flex-1 bg-slate-50 rounded-2xl border border-slate-200 flex items-center px-4 py-2.5">
-          <Search className="w-5 h-5 text-slate-400 mr-2" />
-          <input type="text" placeholder="Search Listings..." className="bg-transparent border-none text-sm font-bold w-full text-slate-900 outline-none" />
+    <div className="flex flex-col h-full bg-slate-50 relative overflow-hidden">
+      <div className="px-4 pt-5 pb-3 flex gap-3 bg-white border-b border-slate-100 z-20 shrink-0 shadow-[0_4px_20px_-12px_rgba(0,0,0,0.1)]">
+        <div className="flex-1 bg-slate-100/50 rounded-2xl border border-slate-200/60 flex items-center px-4 py-3.5 focus-within:bg-white focus-within:border-emerald-500/50 focus-within:ring-4 focus-within:ring-emerald-500/10 transition-all">
+          <Search className="w-5 h-5 text-slate-400 mr-3" />
+          <input type="text" placeholder="Search by location..." className="bg-transparent border-none text-sm font-bold w-full text-slate-900 outline-none placeholder:text-slate-400/80" />
         </div>
-        <button onClick={() => setShowFilters(true)} className="p-2.5 bg-white border border-slate-200 rounded-2xl shadow-sm text-slate-500"><SlidersHorizontal className="w-5 h-5" /></button>
+        <button onClick={() => setShowFilters(true)} className="p-3.5 bg-white border border-slate-200 rounded-2xl shadow-sm text-slate-600 hover:text-emerald-600 hover:border-emerald-500/30 active:scale-95 transition-all">
+          <SlidersHorizontal className="w-5 h-5" />
+        </button>
       </div>
-      <div className="flex-1 relative overflow-hidden px-4 pb-4 mt-2">
+      <div className="flex-1 relative overflow-hidden">
         <div className={`absolute inset-0 transition-opacity duration-300 z-10 ${viewMode === 'list' ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
-          <div className="h-full overflow-y-auto pt-4 pb-24 space-y-4 no-scrollbar">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredListings.map(l => <ListingCard key={l.id} listing={l} onSave={onSave} saved={savedIds.includes(l.id)} onOpen={setSelectedListing} />)}
-            </div>
+          <div className="h-full overflow-y-auto pt-4 pb-24 px-4 space-y-4 no-scrollbar">
+            {filteredListings.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredListings.map(l => <ListingCard key={l.id} listing={l} onSave={onSave} saved={savedIds.includes(l.id)} onOpen={setSelectedListing} />)}
+              </div>
+            ) : (
+               <div className="flex flex-col items-center justify-center pt-20 text-center opacity-50">
+                  <Home className="w-16 h-16 text-slate-300 mb-4" />
+                  <h3 className="text-lg font-black text-slate-900">No Listings Found</h3>
+                  <p className="text-sm font-medium text-slate-500 max-w-xs mx-auto">Try adjusting your filters to see more properties.</p>
+                  <button onClick={() => setFilters(INITIAL_FILTERS)} className="mt-6 text-emerald-600 font-black text-xs uppercase tracking-widest">Clear All Filters</button>
+               </div>
+            )}
           </div>
         </div>
         <div className={`absolute inset-0 transition-opacity duration-300 z-0 ${viewMode === 'map' ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
@@ -434,7 +479,17 @@ const ClientSearchScreen = ({ onSave, onInquire, savedIds, inquiredIds }: { onSa
         </div>
       </div>
       {showFilters && <FiltersPage filters={filters} setFilters={setFilters} onClose={() => setShowFilters(false)} />}
-      {selectedListing && <ListingDetails listing={selectedListing} onInquire={onInquire} isInquired={inquiredIds.includes(selectedListing.id)} onClose={() => setSelectedListing(null)} />}
+      {selectedListing && (
+         <ListingDetails 
+           listing={selectedListing} 
+           onInquire={onInquire} 
+           onSchedule={onSchedule}
+           isInquired={inquiredIds.includes(selectedListing.id)} 
+           onClose={() => setSelectedListing(null)} 
+           onSave={onSave}
+           isSaved={savedIds.includes(selectedListing.id)}
+         />
+      )}
     </div>
   );
 };
@@ -460,12 +515,33 @@ export default function App() {
   const [inquiredIds, setInquiredIds] = useState<string[]>([]);
   const [hasUnread, setHasUnread] = useState(false);
 
+  // Scheduling State
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [listingForBooking, setListingForBooking] = useState<Listing | null>(null);
+  
+  // New State for Saved Tab Detail View
+  const [savedTabSelectedListing, setSavedTabSelectedListing] = useState<Listing | null>(null);
+
   // Optimistic State
   const [localLastInboxVisit, setLocalLastInboxVisit] = useState<number>(0);
   const [localChatReads, setLocalChatReads] = useState<Record<string, number>>({});
 
   // Track if we have already set the initial view mode to avoid flicker on subsequent updates
   const hasInitializedMode = useRef(false);
+
+  // Check for shared URL params
+  const [sharedListing, setSharedListing] = useState<Listing | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sharedId = params.get('share');
+    if (sharedId) {
+      const found = MOCK_LISTINGS.find(l => l.id === sharedId);
+      if (found) {
+        setSharedListing(found);
+        setShowSplash(false); // Skip splash if sharing
+      }
+    }
+  }, []);
 
   // Real-time Agent Search - with robust cleanup and error handling
   useEffect(() => {
@@ -494,6 +570,21 @@ export default function App() {
     });
     return () => unsub();
   }, [user, viewMode]);
+
+  // Real-time Appointments Listener
+  useEffect(() => {
+    if (!user) return;
+    // Listen to ALL appointments so we can calculate availability
+    // In a real app with multiple agents, we would filter by agentId or participants
+    const q = query(collection(db, "appointments"));
+    const unsub = onSnapshot(q, (snapshot) => {
+      const apps = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Appointment[];
+      setAppointments(apps);
+    }, (err) => {
+      if (err.code !== 'permission-denied') console.debug("Appointment listener error", err);
+    });
+    return () => unsub();
+  }, [user]);
 
   // Unified Unread & Metadata Listener
   useEffect(() => {
@@ -621,10 +712,42 @@ export default function App() {
   };
 
   const handleInquire = async (id: string) => {
-    if (inquiredIds.includes(id)) return;
-    const newInquired = [...inquiredIds, id];
+    // Toggle inquiry: if exists, remove it. If not, add it.
+    const newInquired = inquiredIds.includes(id) 
+      ? inquiredIds.filter(i => i !== id) 
+      : [...inquiredIds, id];
+      
     setInquiredIds(newInquired);
     if (user) await setDoc(doc(db, "users", user.uid), { inquiredListings: newInquired }, { merge: true });
+  };
+
+  // Schedule Handler
+  const handleScheduleRequest = (listing: Listing) => {
+    setListingForBooking(listing);
+    setActiveTab('schedule');
+  };
+
+  const handleBookAppointment = async (newAppt: Omit<Appointment, 'id' | 'agentId'>) => {
+    try {
+      await addDoc(collection(db, "appointments"), {
+        ...newAppt,
+        agentId: agentProfile?.id || 'unknown_agent',
+        createdAt: serverTimestamp()
+      });
+      // No need to update state manually, onSnapshot will handle it
+    } catch (err) {
+      console.error("Booking error", err);
+      alert("Failed to book appointment. Please try again.");
+    }
+  };
+  
+  const handleUpdateAvailability = async (availability: AgentAvailability) => {
+    if (!user) return;
+    try {
+      await setDoc(doc(db, "users", user.uid), { availability }, { merge: true });
+    } catch (err) {
+      console.error("Failed to update availability", err);
+    }
   };
 
   // Sort clients based on chat activity
@@ -636,6 +759,7 @@ export default function App() {
     });
   }, [clients, chatMetadata]);
 
+  if (sharedListing) return <SharedListingView listing={sharedListing} />;
   if (initializing) return <div className="h-screen w-full flex items-center justify-center bg-slate-50"><div className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" /></div>;
 
   const brandName = agentProfile?.displayName || "Shantih Fouts";
@@ -646,7 +770,7 @@ export default function App() {
   const currentViewMode = viewMode || AppRole.CLIENT;
 
   return (
-    <div className="h-screen w-full bg-slate-50 text-slate-900 flex flex-col overflow-hidden">
+    <div className="h-[100dvh] w-full bg-slate-50 text-slate-900 flex flex-col overflow-hidden">
       <TopNav 
         role={accountRole} 
         onProfileClick={() => setShowProfile(true)} 
@@ -660,13 +784,13 @@ export default function App() {
         <div className="max-w-7xl mx-auto h-full overflow-hidden">
           {currentViewMode === AppRole.CLIENT ? (
             <div className="h-full flex flex-col overflow-hidden">
-              {activeTab === 'search' && <ClientSearchScreen onSave={toggleSave} onInquire={handleInquire} savedIds={savedIds} inquiredIds={inquiredIds} />}
+              {activeTab === 'search' && <ClientSearchScreen onSave={toggleSave} onInquire={handleInquire} onSchedule={handleScheduleRequest} savedIds={savedIds} inquiredIds={inquiredIds} />}
               {activeTab === 'saved' && (
                 <div className="flex flex-col h-full animate-in fade-in duration-500 overflow-hidden">
-                   <div className="bg-white px-6 pt-4 border-b border-slate-100 shrink-0">
-                    <div className="flex gap-4">
+                   <div className="bg-white pt-10 border-b border-slate-100 shrink-0">
+                    <div className="flex w-full">
                       {['favorites', 'inquiries'].map(t => (
-                        <button key={t} onClick={() => setSavedSubTab(t as any)} className={`pb-4 text-xs font-black uppercase tracking-widest relative ${savedSubTab === t ? 'text-emerald-600' : 'text-slate-400'}`}>
+                        <button key={t} onClick={() => setSavedSubTab(t as any)} className={`flex-1 pb-4 text-xs font-black uppercase tracking-widest relative text-center transition-colors ${savedSubTab === t ? 'text-emerald-600' : 'text-slate-400'}`}>
                           {t} {savedSubTab === t && <div className="absolute bottom-0 left-0 right-0 h-1 bg-emerald-600 rounded-t-full" />}
                         </button>
                       ))}
@@ -675,19 +799,66 @@ export default function App() {
                   <div className="flex-1 overflow-y-auto p-6 space-y-4 no-scrollbar">
                     {savedSubTab === 'favorites' ? (
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {MOCK_LISTINGS.filter(l => savedIds.includes(l.id)).map(l => <ListingCard key={l.id} listing={l} onSave={toggleSave} saved={true} onOpen={() => {}} />)}
+                        {MOCK_LISTINGS.filter(l => savedIds.includes(l.id)).map(l => (
+                          <ListingCard key={l.id} listing={l} onSave={toggleSave} saved={true} onOpen={setSavedTabSelectedListing} />
+                        ))}
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {MOCK_LISTINGS.filter(l => inquiredIds.includes(l.id)).map(l => <div key={l.id} className="relative"><ListingCard listing={l} onSave={toggleSave} saved={savedIds.includes(l.id)} onOpen={() => {}} /><div className="absolute top-3 left-3 bg-emerald-500 text-white text-[8px] font-black uppercase px-2 py-1 rounded-full shadow-lg">Inquired</div></div>)}
+                        {MOCK_LISTINGS.filter(l => inquiredIds.includes(l.id)).map(l => (
+                          <div 
+                            key={l.id} 
+                            className="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 group cursor-pointer hover:border-emerald-500/30 transition-all flex flex-col"
+                            onClick={() => setSavedTabSelectedListing(l)}
+                          >
+                             <div className="relative aspect-video">
+                               <img src={l.images[0]} className="w-full h-full object-cover" />
+                               <div className="absolute top-2 left-2 bg-emerald-500 text-white text-[8px] font-black uppercase px-2 py-1 rounded-full shadow-lg flex items-center gap-1">
+                                 <Check className="w-2.5 h-2.5" /> Inquired
+                               </div>
+                             </div>
+                             <div className="p-4 flex-1">
+                                <h3 className="text-lg font-bold text-slate-900">${l.price.toLocaleString()}</h3>
+                                <p className="text-xs text-slate-500 truncate">{l.address}</p>
+                             </div>
+                             <button 
+                                onClick={(e) => { e.stopPropagation(); handleInquire(l.id); }}
+                                className="w-full py-3 bg-red-50 text-red-500 text-xs font-black uppercase tracking-widest hover:bg-red-100 transition-colors flex items-center justify-center gap-2 border-t border-red-100"
+                             >
+                                <Trash2 className="w-3.5 h-3.5" /> Remove
+                             </button>
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>
+                  {savedTabSelectedListing && (
+                    <ListingDetails 
+                       listing={savedTabSelectedListing} 
+                       onInquire={handleInquire}
+                       onSchedule={handleScheduleRequest}
+                       isInquired={inquiredIds.includes(savedTabSelectedListing.id)} 
+                       onClose={() => setSavedTabSelectedListing(null)} 
+                       onSave={toggleSave}
+                       isSaved={savedIds.includes(savedTabSelectedListing.id)}
+                    />
+                  )}
                 </div>
+              )}
+              {activeTab === 'schedule' && (
+                <ScheduleView 
+                  role={AppRole.CLIENT}
+                  appointments={appointments}
+                  preSelectedListing={listingForBooking}
+                  user={user}
+                  agentAvailability={agentProfile?.availability} // Pass agent schedule to client view
+                  onBookAppointment={handleBookAppointment}
+                  onClearListing={() => setListingForBooking(null)}
+                />
               )}
               {activeTab === 'messages' && (
                 <div className="flex flex-col h-full p-6 animate-in slide-in-from-bottom duration-300 overflow-hidden">
-                  <ChatWindow currentUser={user} otherUser={agentProfile} />
+                  <ChatWindow currentUser={user} otherUser={agentProfile} listings={MOCK_LISTINGS} />
                 </div>
               )}
               {activeTab === 'agent' && (
@@ -706,6 +877,17 @@ export default function App() {
             <div className="h-full px-6 overflow-y-auto no-scrollbar py-8">
               {activeTab === 'dash' && <AgentDashboard onViewProfile={() => setShowAgentProfile(true)} agentName={user?.displayName} />}
               {activeTab === 'clients' && <ClientList clients={clients} listings={MOCK_LISTINGS} />}
+              {activeTab === 'schedule' && (
+                <div className="h-full overflow-hidden rounded-[2.5rem] border border-slate-100 shadow-sm">
+                   <ScheduleView 
+                    role={AppRole.AGENT}
+                    appointments={appointments}
+                    user={user}
+                    onBookAppointment={handleBookAppointment} // Agents can also book blocks
+                    onUpdateAvailability={handleUpdateAvailability}
+                  />
+                </div>
+              )}
               {activeTab === 'messages' && (
                 activeChatClient ? (
                   <div className="h-full flex flex-col overflow-hidden">
@@ -715,6 +897,7 @@ export default function App() {
                         key={activeChatClient} // CRITICAL: Forces remount when switching clients
                         currentUser={user} 
                         otherUser={clients.find(c => c.id === activeChatClient)} 
+                        listings={MOCK_LISTINGS}
                       />
                     </div>
                   </div>

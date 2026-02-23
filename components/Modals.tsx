@@ -1,9 +1,50 @@
+
 import React, { useState } from 'react';
-import { X, Navigation, ChevronLeft } from 'lucide-react';
+import { X, Navigation, ChevronLeft, Check } from 'lucide-react';
+
+const Toggle = ({ label, checked, onChange }: { label: string, checked: boolean, onChange: (v: boolean) => void }) => (
+  <div className="flex items-center justify-between py-2">
+    <span className="text-sm font-bold text-slate-700">{label}</span>
+    <button 
+      onClick={() => onChange(!checked)}
+      className={`w-12 h-7 rounded-full transition-all relative ${checked ? 'bg-emerald-500' : 'bg-slate-200'}`}
+    >
+      <div className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow-sm transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
+    </button>
+  </div>
+);
 
 export const FiltersPage = ({ filters, setFilters, onClose }: { filters: any, setFilters: (f: any) => void, onClose: () => void }) => {
   const [localFilters, setLocalFilters] = useState(filters);
   const handleSave = () => { setFilters(localFilters); onClose(); };
+
+  const allTypes = ['House', 'Condo', 'Townhouse', 'Land'];
+
+  const toggleType = (t: string) => {
+    if (localFilters.types.includes(t)) {
+      if (localFilters.types.length === 1) return; // Prevent deselecting all
+      setLocalFilters({ ...localFilters, types: localFilters.types.filter((x: string) => x !== t) });
+    } else {
+      setLocalFilters({ ...localFilters, types: [...localFilters.types, t] });
+    }
+  };
+
+  const resetFilters = () => {
+    setLocalFilters({
+      priceMin: 0,
+      priceMax: 10000000,
+      types: allTypes,
+      beds: 0,
+      baths: 0,
+      sqftMin: 0,
+      sqftMax: 10000,
+      stories: 'All',
+      hoaMax: 10000,
+      hasPool: false,
+      hasGarage: false,
+      hasView: false
+    });
+  };
 
   return (
     <div className="fixed inset-0 z-[200] bg-white flex flex-col animate-in slide-in-from-right duration-300">
@@ -15,7 +56,7 @@ export const FiltersPage = ({ filters, setFilters, onClose }: { filters: any, se
           <h3 className="text-xl font-black text-slate-900">Filters</h3>
         </div>
         <button 
-          onClick={() => setLocalFilters({ priceMin: 0, priceMax: 10000000, type: 'All', beds: 0, baths: 0, sqft: 0, stories: 'All' })} 
+          onClick={resetFilters} 
           className="text-emerald-600 font-bold text-xs uppercase tracking-widest bg-emerald-50 px-3 py-1.5 rounded-full hover:bg-emerald-100 transition-colors"
         >
           Reset
@@ -23,6 +64,7 @@ export const FiltersPage = ({ filters, setFilters, onClose }: { filters: any, se
       </header>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-10 no-scrollbar pb-32">
+        {/* Price Range */}
         <section className="space-y-4">
           <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Price Range</h4>
           <div className="grid grid-cols-2 gap-4">
@@ -37,26 +79,82 @@ export const FiltersPage = ({ filters, setFilters, onClose }: { filters: any, se
           </div>
         </section>
 
+        {/* Property Type */}
         <section className="space-y-4">
           <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Property Type</h4>
-          <div className="grid grid-cols-2 gap-2">
-            {['All', 'House', 'Condo', 'Townhouse'].map(type => (
-              <button key={type} onClick={() => setLocalFilters({...localFilters, type})} className={`px-4 py-4 rounded-2xl text-xs font-black border transition-all ${localFilters.type === type ? 'bg-emerald-600 border-emerald-600 text-white shadow-lg' : 'bg-slate-50 border-slate-200 text-slate-400'}`}>
-                {type}
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-2">
+            {allTypes.map(type => {
+              const isActive = localFilters.types.includes(type);
+              return (
+                <button 
+                  key={type} 
+                  onClick={() => toggleType(type)} 
+                  className={`px-4 py-3 rounded-2xl text-xs font-black border transition-all flex items-center gap-2 ${isActive ? 'bg-emerald-600 border-emerald-600 text-white shadow-lg' : 'bg-slate-50 border-slate-200 text-slate-400'}`}
+                >
+                  {isActive && <Check className="w-3 h-3" />}
+                  {type}
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        <section className="space-y-4">
-          <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Bedrooms</h4>
-          <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
-            {[0, 1, 2, 3, 4].map(num => (
-              <button key={num} onClick={() => setLocalFilters({...localFilters, beds: num})} className={`flex-1 py-2 text-xs font-black rounded-xl transition-all ${localFilters.beds === num ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-400'}`}>
-                {num === 0 ? 'Any' : `${num}+`}
-              </button>
-            ))}
+        {/* Beds & Baths */}
+        <section className="space-y-6">
+          <div className="space-y-3">
+             <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Bedrooms</h4>
+             <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 overflow-x-auto no-scrollbar">
+                {[0, 1, 2, 3, 4, 5].map(num => (
+                  <button key={num} onClick={() => setLocalFilters({...localFilters, beds: num})} className={`flex-1 min-w-[3rem] py-3 text-xs font-black rounded-xl transition-all ${localFilters.beds === num ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-400'}`}>
+                    {num === 0 ? 'Any' : `${num}+`}
+                  </button>
+                ))}
+             </div>
           </div>
+          <div className="space-y-3">
+             <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Bathrooms</h4>
+             <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200 overflow-x-auto no-scrollbar">
+                {[0, 1, 2, 3, 4, 5].map(num => (
+                  <button key={num} onClick={() => setLocalFilters({...localFilters, baths: num})} className={`flex-1 min-w-[3rem] py-3 text-xs font-black rounded-xl transition-all ${localFilters.baths === num ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-400'}`}>
+                    {num === 0 ? 'Any' : `${num}+`}
+                  </button>
+                ))}
+             </div>
+          </div>
+        </section>
+
+        {/* Square Footage & HOA */}
+        <section className="space-y-6">
+           <div className="space-y-4">
+              <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Square Feet</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="relative">
+                  <input type="number" value={localFilters.sqftMin || ''} onChange={(e) => setLocalFilters({...localFilters, sqftMin: Number(e.target.value)})} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-4 text-sm font-black text-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none placeholder:text-slate-400" placeholder="Min Sqft" />
+                </div>
+                <div className="relative">
+                  <input type="number" value={localFilters.sqftMax === 10000 ? '' : localFilters.sqftMax} onChange={(e) => setLocalFilters({...localFilters, sqftMax: Number(e.target.value) || 10000})} className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-4 text-sm font-black text-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none placeholder:text-slate-400" placeholder="Max Sqft" />
+                </div>
+              </div>
+           </div>
+
+           <div className="space-y-4">
+              <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Max HOA Fee</h4>
+              <div className="relative">
+                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">$</span>
+                 <input type="number" value={localFilters.hoaMax === 10000 ? '' : localFilters.hoaMax} onChange={(e) => setLocalFilters({...localFilters, hoaMax: Number(e.target.value) || 10000})} className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-8 pr-4 py-4 text-sm font-black text-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none placeholder:text-slate-400" placeholder="No Limit" />
+                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs uppercase">/ Mo</span>
+              </div>
+           </div>
+        </section>
+
+        {/* Amenities Toggles */}
+        <section className="space-y-2 bg-slate-50 p-6 rounded-3xl border border-slate-100">
+           <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">Amenities</h4>
+           <Toggle label="Must have Pool" checked={localFilters.hasPool} onChange={(v) => setLocalFilters({...localFilters, hasPool: v})} />
+           <div className="border-t border-slate-200/50" />
+           <Toggle label="Garage / Parking" checked={localFilters.hasGarage} onChange={(v) => setLocalFilters({...localFilters, hasGarage: v})} />
+           <div className="border-t border-slate-200/50" />
+           <Toggle label="Scenic View" checked={localFilters.hasView} onChange={(v) => setLocalFilters({...localFilters, hasView: v})} />
         </section>
       </div>
 

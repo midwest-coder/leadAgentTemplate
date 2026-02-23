@@ -1,5 +1,5 @@
 
-import { Listing, ClientProfile, Lead } from './types';
+import { Listing, ClientProfile, Lead, Appointment } from './types';
 
 export const MOCK_LISTINGS: Listing[] = [
   {
@@ -97,4 +97,49 @@ export const MOCK_LEADS: Lead[] = [
   { id: 'l1', name: 'Robert Smith', score: 92, source: 'Zillow', interest: 'Luxury Condos', status: 'New' },
   { id: 'l2', name: 'Emily Davis', score: 85, source: 'Direct Search', interest: 'Modern Townhouses', status: 'Contacted' },
   { id: 'l3', name: 'James Wilson', score: 78, source: 'Referral', interest: 'Historic Homes', status: 'Qualified' }
+];
+
+// Helper to get today/tomorrow formatted for mocks
+const getFutureDate = (days: number) => {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return date.toISOString().split('T')[0];
+};
+
+export const MOCK_APPOINTMENTS: Appointment[] = [
+  {
+    id: 'apt1',
+    agentId: 'agent1',
+    clientId: 'c1',
+    clientName: 'Sarah Johnson',
+    listingId: '1',
+    propertyAddress: '1420 Larimer St',
+    date: getFutureDate(0), // Today
+    time: '14:00',
+    type: 'Viewing',
+    status: 'Confirmed'
+  },
+  {
+    id: 'apt2',
+    agentId: 'agent1',
+    clientId: 'c2',
+    clientName: 'Michael Chen',
+    listingId: '2',
+    propertyAddress: '2501 Washington St',
+    date: getFutureDate(1), // Tomorrow
+    time: '10:00',
+    type: 'Viewing',
+    status: 'Confirmed'
+  },
+  {
+    id: 'apt3',
+    agentId: 'agent1',
+    clientId: 'c3',
+    clientName: 'David Miller',
+    propertyAddress: 'Office',
+    date: getFutureDate(0),
+    time: '16:00',
+    type: 'Consultation',
+    status: 'Pending'
+  }
 ];

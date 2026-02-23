@@ -1,6 +1,8 @@
 
+"use client";
+
 import React from 'react';
-import { Home, Search, Heart, User, LayoutDashboard, MessageCircle, Users, Target } from 'lucide-react';
+import { Home, Search, Heart, User, LayoutDashboard, MessageCircle, Users, Target, Calendar } from 'lucide-react';
 import { AppRole } from '../types';
 
 export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, hasUnread, activeTab }: { 
@@ -12,7 +14,7 @@ export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, ha
   hasUnread?: boolean,
   activeTab?: string
 }) => {
-  const brandName = brandData?.displayName || "Shantih Fouts";
+  const brandName = brandData?.displayName || "EstatePro";
   const isMessagesActive = activeTab === 'messages';
   
   return (
@@ -33,13 +35,8 @@ export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, ha
             {onInboxClick && (
               <button 
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  e.preventDefault();
-                  onInboxClick();
-                }}
+                onClick={onInboxClick}
                 className={`p-2.5 transition-all relative group rounded-xl ${isMessagesActive ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400 hover:text-slate-900 hover:bg-slate-50'}`}
-                aria-label="Messages"
               >
                 <MessageCircle className={`w-6 h-6 transition-transform ${isMessagesActive ? 'stroke-[2.5px] scale-110' : 'group-hover:scale-110'}`} />
                 {hasUnread && (
@@ -47,15 +44,8 @@ export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, ha
                 )}
               </button>
             )}
-            <button 
-              onClick={onProfileClick}
-              className="w-10 h-10 rounded-xl border border-slate-200 shadow-sm overflow-hidden ring-2 ring-transparent hover:ring-emerald-500/20 transition-all ml-1"
-            >
-              <img 
-                src={user.photoURL || `https://api.dicebear.com/7.x/identicon/svg?seed=${user.uid}&backgroundColor=f1f5f9`} 
-                alt="Profile" 
-                className="w-full h-full object-cover" 
-              />
+            <button onClick={onProfileClick} className="w-10 h-10 rounded-xl border border-slate-200 shadow-sm overflow-hidden ml-1">
+              <img src={user.photoURL || `https://api.dicebear.com/7.x/identicon/svg?seed=${user.uid}`} alt="Profile" className="w-full h-full object-cover" />
             </button>
           </div>
         )}
@@ -65,20 +55,21 @@ export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, ha
 };
 
 export const BottomNav = ({ activeTab, setActiveTab, role }: { activeTab: string, setActiveTab: (t: string) => void, role: AppRole }) => {
-  // Removed 'messages' from here to unify access through the TopNav icon
   const tabs = role === AppRole.CLIENT ? [
     { id: 'search', icon: Search, label: 'Search' },
     { id: 'saved', icon: Heart, label: 'Saved' },
+    { id: 'schedule', icon: Calendar, label: 'Schedule' },
     { id: 'agent', icon: User, label: 'Agent' }
   ] : [
     { id: 'dash', icon: LayoutDashboard, label: 'Dash' },
     { id: 'clients', icon: Users, label: 'Clients' },
+    { id: 'schedule', icon: Calendar, label: 'Schedule' },
     { id: 'leads', icon: Target, label: 'Leads' }
   ];
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl border-t border-slate-100 shadow-xl">
-      <div className="max-w-lg mx-auto px-6 py-3 flex justify-between items-center pb-8 lg:pb-3">
+      <div className="max-w-md mx-auto px-6 py-3 flex justify-around items-center pb-8 lg:pb-3">
         {tabs.map(tab => (
           <button 
             key={tab.id}
