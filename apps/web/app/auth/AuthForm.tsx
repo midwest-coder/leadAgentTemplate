@@ -9,9 +9,12 @@ import {
     signInWithPopup,
     GoogleAuthProvider
 } from 'firebase/auth';
-import { auth } from '@repo/api';
+import { auth, db } from '@repo/api';
+import { doc, setDoc } from 'firebase/firestore';
+import { useTenant } from '../../contexts/TenantContext';
 
 export function AuthForm() {
+    const { orgId } = useTenant();
     const [isLogin, setIsLogin] = useState(true);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -28,7 +31,15 @@ export function AuthForm() {
             if (isLogin) {
                 await signInWithEmailAndPassword(auth, email, password);
             } else {
-                await createUserWithEmailAndPassword(auth, email, password);
+                const cred = await createUserWithEmailAndPassword(auth, email, password);
+                if (orgId && cred.user) {
+                    await setDoc(doc(db, 'users', cred.user.uid), {
+                        email: cred.user.email,
+                        org_id: orgId,
+                        role: 'agent',
+                        createdAt: new Date().toISOString()
+                    }, { merge: true });
+                }
             }
             router.push('/dashboard');
         } catch (err: any) {
@@ -44,7 +55,16 @@ export function AuthForm() {
         const provider = new GoogleAuthProvider();
 
         try {
-            await signInWithPopup(auth, provider);
+            const cred = await signInWithPopup(auth, provider);
+            // If it's a new sign-up via Google, we should also ensure they are attached to the tenant
+            if (!isLogin && orgId && cred.user) {
+                await setDoc(doc(db, 'users', cred.user.uid), {
+                    email: cred.user.email,
+                    org_id: orgId,
+                    role: 'agent',
+                    createdAt: new Date().toISOString()
+                }, { merge: true });
+            }
             router.push('/dashboard');
         } catch (err: any) {
             setError(err.message || 'Google authentication failed');

@@ -114,4 +114,5 @@ export interface Tenant {
   billing: BillingProfile;
   uiOverrides: Record<string, any>;
   createdAt: string;
+  replier_api_key?: string;
 }
