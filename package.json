@@ -24,6 +24,7 @@
     "prettier": "^3.2.0",
     "ts-jest": "^29.4.6",
     "turbo": "^1.12.0",
+    "vercel": "^50.23.2",
     "whatwg-url": "^16.0.1"
   },
   "packageManager": "pnpm@8.15.0"

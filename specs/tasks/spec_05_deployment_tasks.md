@@ -7,15 +7,16 @@
 - [x] Add a top-level `package.json` script `pnpm run deploy:db` mapped to the turbo task above.
 
 ## 2. Vercel Web Deployment Configuration (`apps/web`)
-- [x] Ensure the `apps/web/package.json` has the correct Next.js build script (`"build": "next build"`).
-- [x] Update `turbo.json` to ensure the `build` pipeline for `apps/web` correctly depends on `@repo/api`, `@repo/ui`, and `@repo/database` transpilation.
-- [x] Create a `vercel.json` file in the monorepo root (or configure via Vercel Dashboard) specifying `apps/web` as the Root Directory.
-- [x] Define required Vercel Environment Variables documentation:
-  - [x] `NEXT_PUBLIC_FIREBASE_API_KEY`
-  - [x] `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
-  - [x] `NEXT_PUBLIC_FIREBASE_PROJECT_ID`
-  - [x] `FIREBASE_CLIENT_EMAIL` (For Admin SDK Server Actions)
-  - [x] `FIREBASE_PRIVATE_KEY` (For Admin SDK Server Actions)
+- [x] Ensure the `apps/web/package.json` has the correct Next.js build script (`"build": "next build"`). (✅ QA PASSED)
+- [x] Update `turbo.json` to ensure the `build` pipeline for `apps/web` correctly depends on `@repo/api`, `@repo/ui`, and `@repo/database` transpilation. (✅ QA PASSED)
+- [x] Create a `vercel.json` file in the monorepo root (or configure via Vercel Dashboard) specifying `apps/web` as the Root Directory. (✅ QA PASSED)
+- [x] Create GitHub Actions `.github/workflows/deploy-web.yml` for Vercel Web Deployment. (✅ QA PASSED)
+- [x] Define required Vercel Environment Variables documentation: (✅ QA PASSED)
+  - [x] `NEXT_PUBLIC_FIREBASE_API_KEY` (✅ QA PASSED)
+  - [x] `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` (✅ QA PASSED)
+  - [x] `NEXT_PUBLIC_FIREBASE_PROJECT_ID` (✅ QA PASSED)
+  - [x] `FIREBASE_CLIENT_EMAIL` (For Admin SDK Server Actions) (✅ QA PASSED)
+  - [x] `FIREBASE_PRIVATE_KEY` (For Admin SDK Server Actions) (✅ QA PASSED)
 
 ## 3. Expo Mobile Pre-build & EAS Configuration (`apps/mobile`)
 *Note: Full mobile development is scheduled later in Phase A, but deployment scaffolding begins here.*
