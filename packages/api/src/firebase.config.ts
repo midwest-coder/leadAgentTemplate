@@ -13,9 +13,13 @@ const requiredKeys = [
     'NEXT_PUBLIC_FIREBASE_APP_ID'
 ];
 
-for (const key of requiredKeys) {
-    if (!process.env[key]) {
-        console.warn(`[Firebase SDK] Missing required environment variable: ${key}`);
+const isBuildPhase = process.env.CI || process.env.VERCEL_ENV || process.env.NEXT_PHASE;
+
+if (!isBuildPhase) {
+    for (const key of requiredKeys) {
+        if (!process.env[key]) {
+            console.warn(`[Firebase SDK] Missing required environment variable: ${key}`);
+        }
     }
 }
 

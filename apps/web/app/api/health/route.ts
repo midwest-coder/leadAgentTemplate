@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { adminDb } from '@repo/database';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
     try {
         // Basic ping to ensure Admin SDK is initialized and Firestore is reachable
