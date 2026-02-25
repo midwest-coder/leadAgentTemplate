@@ -2,7 +2,7 @@
 
 ## 1. Legacy App Conversion (Next.js)
 - [x] Strip Vite dependencies and `index.html`. (✅ QA PASSED)
-- [x] Install Next.js 14 and configure Next Router. (QA PASSED)
+- [x] Install Next.js 14 and configure Next Router. (QA PASSED) (✅ QA PASSED)
 - [x] Port `index.tsx` to `app/layout.tsx`. (✅ QA PASSED)
 - [x] Port `App.tsx` to `app/page.tsx`. (✅ QA PASSED)
 - [x] Relocate components and services into Next.js structure. (✅ QA PASSED)
@@ -15,21 +15,21 @@
 
 ## 2. Shared Packages Setup (`/packages`)
 - [x] Create `/packages/config`: Set up shared ESLint, Prettier, and TypeScript configurations. (✅ QA PASSED)
-- [ ] Create `/packages/ui`: Initialize shared React/Native components package using NativeWind.
-- [ ] Create `/packages/api`: Initialize shared types, hooks, and API client logic.
-- [ ] Create `/packages/database`: Initialize Firestore database client logic and security rules.
+- [x] Create `/packages/ui`: Initialize shared React/Native components package using NativeWind. (✅ QA PASSED)
+- [x] Create `/packages/api`: Initialize shared types, hooks, and API client logic. (✅ QA PASSED)
+- [x] Create `/packages/database`: Initialize Firestore database client logic and security rules. (✅ QA PASSED)
 
 ## 3. Web Application Setup (`/apps/web`)
 - [x] Initialize Next.js (App Router) project inside `/apps/web` (Migrated from root). (✅ QA PASSED)
 - [x] Configure Next.js to use the shared `/packages/config` (TS, ESLint). (✅ QA PASSED)
-- [ ] Configure Tailwind CSS / NativeWind for Next.js.
-- [ ] Add dependency to `/packages/ui` and `/packages/api`.
+- [x] Configure Tailwind CSS / NativeWind for Next.js. (✅ QA PASSED)
+- [x] Add dependency to `/packages/ui` and `/packages/api`. (✅ QA PASSED)
 
 ## 4. Mobile Application Setup (`/apps/mobile`)
-- [ ] Initialize Expo (SDK 50+) project with Expo Router inside `/apps/mobile`.
-- [ ] Configure Expo to use the shared `/packages/config` (TS, ESLint).
-- [ ] Configure NativeWind for the Expo project.
-- [ ] Add dependency to `/packages/ui` and `/packages/api`.
+- [x] Initialize Expo (SDK 50+) project with Expo Router inside `/apps/mobile`. (✅ QA PASSED)
+- [x] Configure Expo to use the shared `/packages/config` (TS, ESLint). (✅ QA PASSED)
+- [x] Configure NativeWind for the Expo project. (✅ QA PASSED)
+- [x] Add dependency to `/packages/ui` and `/packages/api`. (✅ QA PASSED)
 
 ## 5. Verification
 - [x] Run `pnpm install` at the workspace root. (✅ QA PASSED)

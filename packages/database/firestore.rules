@@ -1,0 +1,73 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // =========================================================================
+    // BASELINE SECURITY
+    // =========================================================================
+    // Block all access by default. Explicit rules must be written to allow access.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions for auth and tenancy
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isFromOrg(orgId) {
+      return isAuthenticated() && request.auth.token.org_id == orgId;
+    }
+
+    function isAdmin(orgId) {
+      return isFromOrg(orgId) && request.auth.token.role == 'ADMIN';
+    }
+
+    // =========================================================================
+    // ORGANIZATIONS COLLECTION
+    // =========================================================================
+    match /organizations/{orgId} {
+      // Any authenticated user belonging to the org can read its public data
+      allow read: if isFromOrg(orgId);
+      // Only admins of that org can write/update the org document
+      allow write: if isAdmin(orgId);
+
+      // Sensitive subset collections isolated under the organization
+      match /billing_history/{docId} {
+        // Only admins can see or modify billing history
+        allow read, write: if isAdmin(orgId);
+      }
+    }
+
+    // =========================================================================
+    // USERS COLLECTION
+    // =========================================================================
+    match /users/{userId} {
+      // Users can read/write their own document
+      // Admins from the same org can read/write any user in their org
+      allow read, write: if isAuthenticated() && (
+        request.auth.uid == userId || 
+        isAdmin(resource.data.org_id)
+      );
+    }
+
+    // =========================================================================
+    // LEADS & LISTINGS COLLECTIONS
+    // =========================================================================
+    match /leads/{leadId} {
+      // Require org_id on creation to match the agent's org_id
+      allow create: if isFromOrg(request.resource.data.org_id);
+      // Only allow access if the document belongs to the agent's org
+      allow read, update, delete: if isFromOrg(resource.data.org_id);
+    }
+
+    match /listings/{listingId} {
+      // Require org_id on creation to match the agent's org_id
+      allow create: if isFromOrg(request.resource.data.org_id);
+      // Only allow access if the document belongs to the agent's org
+      allow read, update, delete: if isFromOrg(resource.data.org_id);
+    }
+
+  }
+}

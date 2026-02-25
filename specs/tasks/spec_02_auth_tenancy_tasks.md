@@ -8,19 +8,19 @@
 
 ## 2. Firestore Security Rules (`/packages/database/firestore.rules`)
 - [x] Define baseline global `match /{document=**}` rule blocking all access by default. (✅ QA PASSED)
-- [x] Write rules for the `organizations` collection:
+- [x] Write rules for the `organizations` collection: (✅ QA PASSED)
   - [x] Allow read if `request.auth.token.org_id == resource.id`. (✅ QA PASSED)
   - [x] Allow write only to admins. (✅ QA PASSED)
-- [x] Write rules for the `users` collection:
+- [x] Write rules for the `users` collection: (✅ QA PASSED)
   - [x] Allow read/write for matching `uid` or if requester is `admin` in same `org_id`. (✅ QA PASSED)
-- [x] Write rules for `leads` and `listings` collections:
+- [x] Write rules for `leads` and `listings` collections: (✅ QA PASSED)
   - [x] Require `org_id` on document creation. (✅ QA PASSED)
   - [x] Allow read/write ONLY if `request.auth.token.org_id == resource.data.org_id`. (✅ QA PASSED)
 - [x] Write rules isolating sensitive subset collections (e.g., `organizations/{org_id}/billing_history`). (✅ QA PASSED)
 
 ## 3. Cloud Functions (Server-Side Logic)
 - [x] Scaffold Firebase Cloud Functions environment (`/apps/functions` or integrated endpoint). (✅ QA PASSED)
-- [x] Create `onCreateUser` trigger:
+- [x] Create `onCreateUser` trigger: (✅ QA PASSED)
   - [x] Listen for new Firebase Auth user creation. (✅ QA PASSED)
   - [x] Parse email domain or "invite code" to determine `org_id`. (✅ QA PASSED)
   - [x] Assign `customClaim` containing `{ org_id, role }` to the Auth token. (✅ QA PASSED)
@@ -29,7 +29,7 @@
 
 ## 4. Frontend Integration (`/apps/web`)
 - [x] Relocate legacy `firebase.ts` functionality to use the new `/packages/api` modules. (✅ QA PASSED)
-- [x] Hook `TenantContext` (currently in `apps/web/contexts/TenantContext.tsx`) out to the new Auth/Tenant abstractions:
+- [x] Hook `TenantContext` (currently in `apps/web/contexts/TenantContext.tsx`) out to the new Auth/Tenant abstractions: (✅ QA PASSED)
   - [x] On `onAuthStateChanged`, fetch the `idTokenResult` to read `customClaims`. (✅ QA PASSED)
   - [x] Hydrate `TenantContext` with the resolved `org_id` and role permissions. (✅ QA PASSED)
 - [x] Create unified Auth UI forms (Email/Password & Google Sign-In) under `/apps/web/app/auth/page.tsx` using `lucide-react` styling. (✅ QA PASSED)

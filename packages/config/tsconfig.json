@@ -1,0 +1,47 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noImplicitAny": true,
+    "target": "es2022",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "incremental": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noUncheckedIndexedAccess": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "baseUrl": ".",
+    "paths": {
+      "@repo/ui": [
+        "../../packages/ui/src/index"
+      ],
+      "@repo/ui/*": [
+        "../../packages/ui/src/*"
+      ],
+      "@repo/api": [
+        "../../packages/api/src/index"
+      ],
+      "@repo/api/*": [
+        "../../packages/api/src/*"
+      ],
+      "@repo/database": [
+        "../../packages/database/src/index"
+      ],
+      "@repo/database/*": [
+        "../../packages/database/src/*"
+      ]
+    }
+  }
+}

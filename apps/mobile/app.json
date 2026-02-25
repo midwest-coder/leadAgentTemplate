@@ -1,0 +1,14 @@
+{
+    "expo": {
+        "name": "ReAgentPro",
+        "slug": "reagentpro-mobile",
+        "version": "1.0.0",
+        "updates": {
+            "url": "https://u.expo.dev/YOUR-PROJECT-ID",
+            "fallbackToCacheTimeout": 0
+        },
+        "runtimeVersion": {
+            "policy": "appVersion"
+        }
+    }
+}
