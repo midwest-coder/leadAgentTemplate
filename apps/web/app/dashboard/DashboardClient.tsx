@@ -59,7 +59,13 @@ export function DashboardClient() {
             {/* Header */}
             <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-                    <h1 className="text-2xl font-bold text-slate-900">Agent Dashboard</h1>
+                    <div className="flex items-center gap-6">
+                        <h1 className="text-2xl font-bold text-slate-900">Mission Control</h1>
+                        <nav className="hidden sm:flex items-center gap-4">
+                            <a href="/dashboard" className="text-sm font-semibold text-slate-900 border-b-2 border-emerald-500 pb-1 text-emerald-600">Dashboard</a>
+                            <a href="/search" className="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors pb-1">Search</a>
+                        </nav>
+                    </div>
                     <div className="flex items-center gap-3">
                         <span className="text-sm text-slate-500 hidden sm:inline-block">Organization: <span className="font-semibold text-slate-800">{tenant.org_id}</span></span>
                         <div className="h-8 w-8 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center font-bold relative group cursor-pointer">

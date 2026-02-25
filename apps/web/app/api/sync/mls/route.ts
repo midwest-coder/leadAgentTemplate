@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { adminDb } from '@repo/database';
 import { normalizeResoPayload } from '@repo/api';
 
+export const dynamic = 'force-dynamic';
+
 // Mock RESO Web API Payload
 const MOCK_RESO_PAYLOAD = [
     {
