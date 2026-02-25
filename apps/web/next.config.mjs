@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    // transpilePackages removed to prevent SWC parser from failing on node-native undici code
+    transpilePackages: ["@repo/ui", "@repo/api", "@repo/database"],
     eslint: { ignoreDuringBuilds: true },
     typescript: { ignoreBuildErrors: true }
 };
