@@ -4,6 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { Shield, Building2, Users, ArrowRight, Check, Star, Globe, Zap as ZapIcon, ShieldCheck, Play } from 'lucide-react';
 
+import Image from 'next/image';
+
 const PRICING_PLANS = [
     {
         name: 'Solo Agent',
@@ -60,11 +62,11 @@ export default function MarketingPage() {
     return (
         <div className="min-h-screen bg-[#020617] selection:bg-secondary/30 text-[#f1f5f9] font-sans">
             {/* Ambient Background Glows */}
-            <div className="premium-glow-teal -top-[200px] -left-[100px] opacity-30" />
-            <div className="premium-glow-blue top-[400px] -right-[100px] opacity-20" />
+            <div className="premium-glow-teal -top-[300px] -left-[100px] opacity-40" />
+            <div className="premium-glow-blue top-[300px] -right-[100px] opacity-30" />
 
             {/* Navigation */}
-            <nav className="fixed top-0 w-full z-50 px-8 py-6">
+            <nav className="fixed top-0 w-full z-50 px-8 py-8">
                 <div className="max-w-7xl mx-auto flex justify-between items-center px-4">
                     <div className="flex items-center gap-3 group cursor-pointer">
                         <div className="w-10 h-10 bg-secondary/10 rounded-xl flex items-center justify-center border border-secondary/20 group-hover:bg-secondary/20 transition-all">
@@ -74,56 +76,55 @@ export default function MarketingPage() {
                     </div>
 
                     <div className="hidden md:flex items-center gap-10 text-sm font-bold text-slate-400">
-                        <a href="#" className="hover:text-white transition-colors">Features <span className="text-[10px] ml-1 opacity-50">▾</span></a>
+                        <a href="#" className="hover:text-white transition-colors">Features <span className="text-[10px] ml-1 opacity-50 font-bold">▾</span></a>
                         <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
                         <a href="#" className="hover:text-white transition-colors">Resources</a>
                         <a href="#" className="hover:text-white transition-colors">Blog</a>
                     </div>
 
-                    <div className="flex items-center gap-6">
+                    <div className="flex items-center gap-8">
                         <Link href="/auth" className="text-white text-sm font-bold hover:text-secondary transition-colors">Log in</Link>
-                        <Link href="#pricing" className="bg-secondary text-primary font-black text-sm px-8 py-3 rounded-full hover:shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all">Start Free!</Link>
+                        <Link href="#pricing" className="bg-secondary text-primary font-black text-sm px-10 py-4 rounded-full shadow-[0_0_30px_rgba(16,185,129,0.4)] hover:scale-105 transition-all">Start Free!</Link>
                     </div>
                 </div>
             </nav>
 
             {/* Hero Section */}
-            <section className="relative pt-48 pb-32 px-8">
-                <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-20">
-                    <div className="flex-1 text-left">
-                        <h1 className="text-6xl md:text-[5.5rem] font-black leading-[1.05] tracking-tight text-white mb-8">
+            <section className="relative pt-56 pb-40 px-8 overflow-hidden">
+                <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-24 relative z-10">
+                    <div className="flex-[1.2] text-left">
+                        <h1 className="text-6xl md:text-[6.5rem] font-black leading-[0.95] tracking-tighter text-white mb-10">
                             <span className="text-secondary">ReAgentPro:</span> Elevate <br />
                             Your Real Estate Business
                         </h1>
-                        <p className="text-slate-400 text-xl font-medium mb-12 max-w-xl leading-relaxed">
+                        <p className="text-slate-400 text-xl md:text-2xl font-medium mb-16 max-w-2xl leading-relaxed">
                             The modern platform for agents, teams, and brokerages. Build your empire with AI-powered transparency and MLS deep-indexing.
                         </p>
-                        <div className="flex items-center gap-5">
-                            <Link href="#pricing" className="bg-secondary text-primary font-black px-10 py-5 rounded-full shadow-xl shadow-secondary/20 hover:scale-105 transition-all">
+                        <div className="flex flex-wrap items-center gap-6">
+                            <Link href="#pricing" className="glass-button-primary">
                                 Start Free Trial
                             </Link>
-                            <button className="bg-white/5 border border-white/10 text-white font-black px-10 py-5 rounded-full hover:bg-white/10 transition-all flex items-center gap-2">
-                                <Play className="w-4 h-4 fill-white" /> View Demo
+                            <button className="glass-button-secondary flex items-center gap-3">
+                                <Play className="w-5 h-5 fill-white" /> View Demo
                             </button>
                         </div>
                     </div>
 
-                    <div className="flex-1 relative hidden lg:block">
-                        <div className="animate-float relative z-10">
-                            {/* Representative Isometric Graphic Simulation */}
-                            <div className="w-full aspect-square glass-card bg-white/5 border-white/5 flex items-center justify-center p-12">
-                                <div className="relative w-full h-full border-2 border-secondary/20 rounded-3xl overflow-hidden">
-                                    <div className="absolute inset-0 bg-gradient-to-br from-secondary/10 to-transparent" />
-                                    <div className="absolute top-1/4 left-1/4 w-1/2 h-1/2 border border-secondary/40 rounded-2xl rotate-45 flex items-center justify-center">
-                                        <Building2 className="w-20 h-20 text-secondary opacity-50 rotate-[-45deg]" />
-                                    </div>
-                                    <div className="absolute top-10 right-10 w-24 h-24 bg-secondary/20 rounded-full blur-2xl" />
-                                    <div className="absolute bottom-10 left-10 w-32 h-32 bg-accent-blue/20 rounded-full blur-3xl" />
-                                </div>
+                    <div className="flex-1 relative">
+                        <div className="relative z-10 animate-float">
+                            <div className="rounded-[3rem] overflow-hidden border border-white/10 shadow-3xl bg-[#0f172a]/40 backdrop-blur-2xl p-2">
+                                <Image
+                                    src="/hero-graphic.png"
+                                    alt="Hero Isometric Graphic"
+                                    width={1200}
+                                    height={1200}
+                                    className="w-full h-auto rounded-[2.5rem]"
+                                    priority
+                                />
                             </div>
                         </div>
                         {/* Shadow/Glow under graphic */}
-                        <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 w-[80%] h-10 bg-secondary/30 blur-3xl opacity-50 rounded-full" />
+                        <div className="absolute -bottom-20 left-1/2 -translate-x-1/2 w-[120%] h-20 bg-secondary/30 blur-[100px] opacity-60 rounded-full" />
                     </div>
                 </div>
             </section>
