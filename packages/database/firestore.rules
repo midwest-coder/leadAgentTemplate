@@ -69,5 +69,40 @@ service cloud.firestore {
       allow read, update, delete: if isFromOrg(resource.data.org_id);
     }
 
+    // =========================================================================
+    // SAAS MANAGEMENT (TENANTS, LOGS, INTERVENTIONS)
+    // =========================================================================
+    
+    function isSuperAdmin() {
+      // For now, any user with the 'SUPER_ADMIN' role in their custom claims
+      return isAuthenticated() && request.auth.token.role == 'SUPER_ADMIN';
+    }
+
+    match /tenants/{tenantId} {
+      // Allow read for everyone (subdomain lookup)
+      allow read: if true;
+      // Only Super Admins or the provisioning server (Stripe Webhook) can write
+      allow write: if isSuperAdmin();
+    }
+
+    match /system_logs/{logId} {
+      // Strict Super-Admin only access
+      allow read, write: if isSuperAdmin();
+    }
+
+    match /interventions/{intId} {
+      // Only Super-Admins can see and approve interventions
+      allow read, update: if isSuperAdmin();
+      // Allow agents (authenticated) to propose interventions
+      allow create: if isAuthenticated();
+    }
+
+    match /agent_logs/{auditId} {
+      // Super-Admin only transparency
+      allow read: if isSuperAdmin();
+      // Allow all agents to log their actions
+      allow create: if isAuthenticated();
+    }
+
   }
 }

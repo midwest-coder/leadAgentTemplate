@@ -4,14 +4,40 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --primary: #0f172a;
+    --secondary: #10b981;
+    --background: #020617;
+    --surface: #0f172a;
+    --text: #f1f5f9;
+  }
+
   html, body {
     height: 100%;
     width: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
-    position: fixed;
-    background-color: #f8fafc; /* slate-50 */
-    color: #0f172a; /* slate-900 */
+    background-color: var(--background);
+    color: var(--text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/5 backdrop-blur-xl border border-white/10 rounded-[2rem] shadow-2xl transition-all duration-300;
+  }
+  
+  .glass-button-primary {
+    @apply bg-secondary text-primary font-black px-8 py-4 rounded-2xl shadow-lg shadow-secondary/20 hover:scale-105 active:scale-95 transition-all;
+  }
+
+  .glass-button-secondary {
+    @apply bg-white/5 backdrop-blur-md text-white border border-white/10 px-8 py-4 rounded-2xl hover:bg-white/10 transition-all;
+  }
+
+  .premium-gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-secondary to-accent-blue;
   }
 }
 
@@ -24,17 +50,12 @@
   scrollbar-width: none;
 }
 
-#map { 
-  height: 100%; 
-  width: 100%; 
-  z-index: 1; 
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
 }
 
-.leaflet-control-zoom { 
-  display: none !important; 
-}
-
-.custom-div-icon {
-  background: none;
-  border: none;
+.animate-float {
+  animation: float 6s ease-in-out infinite;
 }

@@ -2,90 +2,12 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Home, Building2, ExternalLink, Settings } from 'lucide-react';
 import { AppRole, Tenant } from '../types';
 import { auth, db } from '@repo/api';
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc, collection, getDocs } from "firebase/firestore";
-
-// Component Imports
-import { SaasAdmin } from '../components/SaasAdmin';
-import { TenantProvider, useTenant } from '../contexts/TenantContext';
-import { AICustomizer } from '../components/AICustomizer';
-import { BottomNav } from '../components/Layout';
-import { ListingCard } from '../components/PropertyUI';
-import { AgentDashboard } from '../components/AgentUI';
-import { MOCK_LISTINGS } from '../constants';
-
-const getPlaceholder = (seed: string) => `https://api.dicebear.com/7.x/identicon/svg?seed=${seed}&backgroundColor=f1f5f9`;
-
-const BusinessSelector = ({ onOpenAdmin }: { onOpenAdmin: () => void }) => {
-  const [availableTenants, setAvailableTenants] = useState<Tenant[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetch = async () => {
-      try {
-        const snap = await getDocs(collection(db, 'tenants'));
-        setAvailableTenants(snap.docs.map(d => ({ id: d.id, ...d.data() } as Tenant)));
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetch();
-  }, []);
-
-  const selectTenant = (subdomain: string) => {
-    const url = new URL(window.location.href);
-    url.searchParams.set('tenant', subdomain);
-    window.location.href = url.toString();
-  };
-
-  return (
-    <div className="h-screen w-full flex flex-col items-center justify-center bg-slate-50 text-center p-8 overflow-y-auto">
-      <Building2 className="w-16 h-16 text-slate-300 mb-4" />
-      <h1 className="text-2xl font-black text-slate-900">Business Not Found</h1>
-      <p className="text-slate-500 mt-2 max-w-md">Connect to your real estate agency to begin.</p>
-
-      <div className="flex flex-col gap-3 mt-8 w-full max-w-sm">
-        <button onClick={onOpenAdmin} className="w-full px-6 py-3 bg-slate-900 text-white rounded-xl font-bold text-sm shadow-xl hover:scale-105 transition-transform flex items-center justify-center gap-2">
-          <Settings className="w-4 h-4" /> SaaS Master Control
-        </button>
-      </div>
-
-      {loading ? (
-        <div className="mt-8 flex items-center gap-2 text-slate-400">
-          <div className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs font-bold uppercase tracking-widest">Searching Businesses...</span>
-        </div>
-      ) : availableTenants.length > 0 && (
-        <div className="mt-8 w-full max-w-sm text-left">
-          <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-3 text-center">Available Real Estate Agencies</h3>
-          <div className="space-y-2">
-            {availableTenants.map(t => (
-              <div
-                key={t.id}
-                onClick={() => selectTenant(t.subdomain)}
-                className="flex items-center gap-3 p-4 bg-white border border-slate-200 rounded-2xl hover:border-emerald-500 transition-all group cursor-pointer shadow-sm"
-              >
-                <div className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold" style={{ backgroundImage: `linear-gradient(135deg, ${t.primaryColor}, ${t.secondaryColor})` }}>
-                  {t.name.charAt(0)}
-                </div>
-                <div className="flex-1">
-                  <p className="font-bold text-slate-900">{t.name}</p>
-                  <p className="text-xs text-slate-400">{t.subdomain}.estatepro.ai</p>
-                </div>
-                <ExternalLink className="w-4 h-4 text-slate-300 group-hover:text-emerald-500" />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
 
 const TenantApp = ({ onOpenAdmin }: { onOpenAdmin: () => void }) => {
   const { tenant, loading: tenantLoading, gradientStyle, getStyle } = useTenant();
@@ -116,7 +38,7 @@ const TenantApp = ({ onOpenAdmin }: { onOpenAdmin: () => void }) => {
 
   if (tenantLoading) return <div className="h-screen w-full flex items-center justify-center bg-slate-950 text-white"><div className="w-12 h-12 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" /></div>;
 
-  if (!tenant) return <BusinessSelector onOpenAdmin={onOpenAdmin} />;
+  if (!tenant) return null; // Handled by HomeRoot redirect
 
   return (
     <div className="h-[100dvh] w-full bg-slate-50 text-slate-900 flex flex-col overflow-hidden font-sans">
@@ -168,20 +90,36 @@ const TenantApp = ({ onOpenAdmin }: { onOpenAdmin: () => void }) => {
 };
 
 export default function HomeRoot() {
+  const router = useRouter();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [checkingTenant, setCheckingTenant] = useState(true);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    const tenantParam = params.get('tenant');
+
+    // If no tenant is specified in the URL or via subdomain logic, redirect to marketing
+    if (!tenantParam) {
+      router.push('/marketing');
+    } else {
+      setCheckingTenant(false);
+    }
+
     if (params.get('admin') === 'true') setIsAdmin(true);
-  }, []);
+  }, [router]);
+
+  if (checkingTenant) {
+    return <div className="h-screen w-full bg-primary flex items-center justify-center"><div className="w-10 h-10 border-2 border-secondary border-t-transparent rounded-full animate-spin" /></div>;
+  }
 
   if (isAdmin) {
-    return <SaasAdmin onExit={() => setIsAdmin(false)} />;
+    router.push('/admin/clients');
+    return null;
   }
 
   return (
     <TenantProvider>
-      <TenantApp onOpenAdmin={() => setIsAdmin(true)} />
+      <TenantApp onOpenAdmin={() => router.push('/admin/clients')} />
     </TenantProvider>
   );
 }
