@@ -30,7 +30,11 @@
   }
 
   .glass-card-emerald {
-    @apply bg-[#0f172a]/60 backdrop-blur-[40px] border border-secondary/50 rounded-[2.5rem] shadow-[0_0_80px_-15px_rgba(16,185,129,0.5)] transition-all duration-500;
+    @apply bg-[#0f172a]/60 backdrop-blur-[60px] border border-secondary/60 rounded-[2.5rem] shadow-[0_0_100px_-20px_rgba(16, 185, 129, 0.7)] transition-all duration-500;
+  }
+
+  .nav-frosted {
+    @apply bg-[#0f172a]/80 backdrop-blur-3xl border-b border-white/5 shadow-2xl;
   }
 
   .glass-button-primary {
@@ -42,11 +46,11 @@
   }
 
   .premium-glow-teal {
-    @apply absolute w-[800px] h-[800px] bg-secondary/15 blur-[180px] rounded-full pointer-events-none;
+    @apply absolute w-[1000px] h-[1000px] bg-secondary/10 blur-[200px] rounded-full pointer-events-none;
   }
 
   .premium-glow-blue {
-    @apply absolute w-[600px] h-[600px] bg-accent-blue/10 blur-[150px] rounded-full pointer-events-none;
+    @apply absolute w-[800px] h-[800px] bg-accent-blue/5 blur-[180px] rounded-full pointer-events-none;
   }
 }
 
