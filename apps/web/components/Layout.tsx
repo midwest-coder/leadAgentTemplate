@@ -6,7 +6,7 @@ import { Home, Search, Heart, User, LayoutDashboard, MessageCircle, Users, Targe
 import { AppRole } from '../types';
 
 export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, hasUnread, activeTab }: {
-  role: AppRole,
+  role: _role,
   onProfileClick: () => void,
   onInboxClick?: () => void,
   user: any,
@@ -54,7 +54,7 @@ export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, ha
   );
 };
 
-export const BottomNav = ({ activeTab, setActiveTab, role: _role }: { activeTab: string, setActiveTab: (t: string) => void, role: AppRole }) => {
+export const BottomNav = ({ activeTab, setActiveTab, role }: { activeTab: string, setActiveTab: (t: string) => void, role: AppRole }) => {
   const tabs = role === AppRole.CLIENT ? [
     { id: 'search', icon: Search, label: 'Search' },
     { id: 'saved', icon: Heart, label: 'Saved' },
