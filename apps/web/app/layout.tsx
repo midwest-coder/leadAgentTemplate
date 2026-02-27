@@ -11,8 +11,8 @@ import { TenantProvider } from "../contexts/TenantContext";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "EstatePro AI - Modern Real Estate Platform",
-  description: "High-performance client search and robust agent CRM with AI-powered insights.",
+  title: "ReAgentPro - Premium Real Estate Platform",
+  description: "The modern platform for agents, teams, and brokerages. Build your empire with AI-powered transparency and MLS deep-indexing.",
 };
 
 export default function RootLayout({

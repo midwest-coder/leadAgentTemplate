@@ -5,8 +5,8 @@ import React from 'react';
 import { Home, Search, Heart, User, LayoutDashboard, MessageCircle, Users, Target, Calendar } from 'lucide-react';
 import { AppRole } from '../types';
 
-export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, hasUnread, activeTab }: { 
-  role: AppRole, 
+export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, hasUnread, activeTab }: {
+  role: AppRole,
   onProfileClick: () => void,
   onInboxClick?: () => void,
   user: any,
@@ -14,9 +14,9 @@ export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, ha
   hasUnread?: boolean,
   activeTab?: string
 }) => {
-  const brandName = brandData?.displayName || "EstatePro";
+  const brandName = brandData?.displayName || "ReAgentPro";
   const isMessagesActive = activeTab === 'messages';
-  
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-100 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
@@ -33,7 +33,7 @@ export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, ha
         {user && (
           <div className="flex items-center gap-1 sm:gap-2">
             {onInboxClick && (
-              <button 
+              <button
                 type="button"
                 onClick={onInboxClick}
                 className={`p-2.5 transition-all relative group rounded-xl ${isMessagesActive ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400 hover:text-slate-900 hover:bg-slate-50'}`}
@@ -54,7 +54,7 @@ export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, ha
   );
 };
 
-export const BottomNav = ({ activeTab, setActiveTab, role }: { activeTab: string, setActiveTab: (t: string) => void, role: AppRole }) => {
+export const BottomNav = ({ activeTab, setActiveTab, role: _role }: { activeTab: string, setActiveTab: (t: string) => void, role: AppRole }) => {
   const tabs = role === AppRole.CLIENT ? [
     { id: 'search', icon: Search, label: 'Search' },
     { id: 'saved', icon: Heart, label: 'Saved' },
@@ -71,7 +71,7 @@ export const BottomNav = ({ activeTab, setActiveTab, role }: { activeTab: string
     <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl border-t border-slate-100 shadow-xl">
       <div className="max-w-md mx-auto px-6 py-3 flex justify-around items-center pb-8 lg:pb-3">
         {tabs.map(tab => (
-          <button 
+          <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
             className={`flex flex-col items-center gap-1 transition-all duration-300 ${activeTab === tab.id ? 'text-emerald-600 scale-110' : 'text-slate-400'}`}
