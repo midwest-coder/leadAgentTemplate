@@ -19,7 +19,7 @@ const PRICING_PLANS = [
             'User Management',
             'Soto Features'
         ],
-        cta: 'Get Started',
+        cta: 'Start Free Trial',
         icon: Users,
         popular: false
     },
@@ -37,7 +37,7 @@ const PRICING_PLANS = [
             'Posting Analytics',
             'Advanced Analytics'
         ],
-        cta: 'Get Started',
+        cta: 'Start Free Trial',
         icon: Star,
         popular: true
     },
@@ -97,7 +97,7 @@ export default function MarketingPage() {
 
                     <div className="flex items-center gap-8">
                         <Link href="/auth" className="text-white font-bold hover:text-secondary transition-colors">Log in</Link>
-                        <Link href="/onboarding?plan=lead" className="bg-secondary text-primary font-black px-8 py-3.5 rounded-full shadow-[0_0_30px_rgba(16,185,129,0.4)] hover:scale-105 transition-all uppercase tracking-tight">Start Free!</Link>
+                        <Link href="/onboarding?plan=lead" className="bg-secondary text-primary font-black px-8 py-3.5 rounded-full shadow-[0_0_30px_rgba(16,185,129,0.4)] hover:scale-105 transition-all uppercase tracking-tight">Start Free Trial</Link>
                     </div>
                 </div>
             </nav>

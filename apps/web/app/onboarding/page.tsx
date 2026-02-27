@@ -2,7 +2,7 @@
 import React, { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Shield, ArrowRight, Loader2 } from 'lucide-react';
-import { createCheckoutSession } from '../actions/stripe';
+import { startFreeTrial } from '../actions/provisioning';
 
 function OnboardingContent() {
     const searchParams = useSearchParams();
@@ -17,15 +17,18 @@ function OnboardingContent() {
         setError(null);
 
         try {
-            const { url } = await createCheckoutSession(plan, email);
-            if (url) {
-                window.location.href = url;
+            const result = await startFreeTrial(plan, email);
+            if (result.success) {
+                // In a real app, we'd redirect to the dashboard or a success callback
+                // For now, let's go to auth/callback to simulate the flow completion
+                window.location.href = `/auth/callback?trial=true&subdomain=${result.subdomain}`;
             } else {
-                throw new Error("Failed to create checkout session");
+                throw new Error("Provisioning failed");
             }
         } catch (err: any) {
             console.error(err);
-            setError(err.message || "Something went wrong. Please try again.");
+            // Sanitized error for user security
+            setError("We couldn't start your trial. Please check your email or try again later.");
             setIsLoading(false);
         }
     };
@@ -39,8 +42,8 @@ function OnboardingContent() {
                     </div>
                     <span className="text-white font-black text-3xl tracking-tighter">ReAgentPro</span>
                 </div>
-                <h1 className="text-3xl font-black text-white mb-2 tracking-tight">Activate Your {plan.charAt(0).toUpperCase() + plan.slice(1)} Plan</h1>
-                <p className="text-slate-400 font-medium">Enter your email to start your premium subscription.</p>
+                <h1 className="text-3xl font-black text-white mb-2 tracking-tight">Start Your 14-Day Free Trial</h1>
+                <p className="text-slate-400 font-medium">No credit card required. Get instant access to {plan.charAt(0).toUpperCase() + plan.slice(1)} features.</p>
             </div>
 
             <div className="glass-card p-10 bg-[#0f172a]/40 border-white/5 shadow-[0_0_50px_rgba(0,0,0,0.5)]">
@@ -73,7 +76,7 @@ function OnboardingContent() {
                             <Loader2 className="w-5 h-5 animate-spin" />
                         ) : (
                             <>
-                                Continue to Secure Payment <ArrowRight className="w-5 h-5" />
+                                Launch My Dashboard <ArrowRight className="w-5 h-5" />
                             </>
                         )}
                     </button>
@@ -81,7 +84,7 @@ function OnboardingContent() {
             </div>
 
             <p className="mt-8 text-center text-slate-500 text-xs font-bold uppercase tracking-widest">
-                Secure Stripe Checkout &bull; SSL Encrypted
+                Instant Provisioning &bull; Cloud Secured
             </p>
         </div>
     );
@@ -97,7 +100,7 @@ export default function OnboardingPage() {
             <Suspense fallback={
                 <div className="w-full max-w-md relative z-10 text-center">
                     <Loader2 className="w-10 h-10 text-secondary animate-spin mx-auto mb-4" />
-                    <p className="text-slate-400 font-medium">Preparing secure checkout...</p>
+                    <p className="text-slate-400 font-medium">Setting up your trial workspace...</p>
                 </div>
             }>
                 <OnboardingContent />
