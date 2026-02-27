@@ -30,7 +30,8 @@
   }
 
   .glass-card-emerald {
-    @apply bg-[#0f172a]/60 backdrop-blur-[80px] border border-secondary/40 rounded-[3rem] shadow-[0_0_120px_-30px_rgba(16, 185, 129, 0.5)] transition-all duration-700;
+    @apply bg-[#0f172a]/60 backdrop-blur-[80px] border border-secondary/40 rounded-[3rem] transition-all duration-700;
+    box-shadow: 0 0 120px -30px rgba(16, 185, 129, 0.5);
   }
 
   .nav-frosted {
@@ -38,7 +39,8 @@
   }
 
   .glass-button-primary {
-    @apply bg-secondary text-primary font-black px-12 py-5 rounded-full shadow-[0_0_40px_rgba(16, 185, 129, 0.3)] hover:scale-105 hover:shadow-secondary/50 active:scale-95 transition-all duration-500 uppercase tracking-tight;
+    @apply bg-secondary text-primary font-black px-12 py-5 rounded-full hover:scale-105 hover:shadow-secondary/50 active:scale-95 transition-all duration-500 uppercase tracking-tight;
+    box-shadow: 0 0 40px rgba(16, 185, 129, 0.3);
   }
 
   .glass-button-secondary {
