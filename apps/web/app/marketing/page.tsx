@@ -73,109 +73,130 @@ export default function MarketingPage() {
     }, []);
 
     return (
-        <div className="min-h-screen bg-[#020617] selection:bg-secondary/30 text-[#f1f5f9] font-sans">
-            {/* Ambient Background Glows */}
-            <div className="premium-glow-teal -top-[300px] -left-[100px] opacity-40" />
-            <div className="premium-glow-blue top-[300px] -right-[100px] opacity-30" />
+        <div className="min-h-screen bg-[#020617] selection:bg-secondary/30 text-[#f1f5f9] font-sans transition-colors duration-1000">
+            {/* Ambient Background Layer */}
+            <div className="fixed inset-0 z-0">
+                <div className="premium-glow-teal -top-[400px] -left-[200px] opacity-[0.15] animate-pulse" />
+                <div className="premium-glow-blue top-[100px] -right-[100px] opacity-[0.1]" />
+                <div className="premium-grid absolute inset-0 opacity-40" />
+            </div>
 
             {/* Navigation */}
-            <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'nav-frosted py-4' : 'bg-transparent py-8'}`}>
-                <div className="max-w-7xl mx-auto flex justify-between items-center px-8 text-sm">
-                    <div className="flex items-center gap-3 group cursor-pointer">
-                        <div className="w-10 h-10 bg-secondary/10 rounded-xl flex items-center justify-center border border-secondary/20 group-hover:bg-secondary/20 transition-all">
-                            <Shield className="w-6 h-6 text-secondary" />
+            <nav className={`fixed top-0 w-full z-50 transition-all duration-500 ${isScrolled ? 'nav-frosted py-4' : 'bg-transparent py-10'}`}>
+                <div className="max-w-7xl mx-auto flex justify-between items-center px-10">
+                    <div className="flex items-center gap-4 group cursor-pointer">
+                        <div className="w-12 h-12 bg-secondary/10 rounded-2xl flex items-center justify-center border border-secondary/20 group-hover:bg-secondary/20 group-hover:border-secondary/40 transition-all duration-500 group-hover:rotate-12">
+                            <Shield className="w-7 h-7 text-secondary" />
                         </div>
-                        <span className="text-white font-black text-2xl tracking-tighter">ReAgentPro</span>
+                        <span className="text-white font-black text-3xl tracking-tighter">ReAgentPro</span>
                     </div>
 
-                    <div className="hidden md:flex items-center gap-10 font-bold text-slate-400">
-                        <a href="#" className="hover:text-white transition-colors">Features <span className="text-[10px] ml-1 opacity-50 font-bold">▾</span></a>
+                    <div className="hidden lg:flex items-center gap-12 font-black text-[10px] uppercase tracking-[0.2em] text-slate-500">
+                        <a href="#" className="hover:text-white transition-colors">Features <span className="ml-1 opacity-40">▾</span></a>
                         <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
                         <a href="#" className="hover:text-white transition-colors">Resources</a>
                         <a href="#" className="hover:text-white transition-colors">Blog</a>
                     </div>
 
-                    <div className="flex items-center gap-8">
-                        <Link href="/auth" className="text-white font-bold hover:text-secondary transition-colors">Log in</Link>
-                        <Link href="/onboarding?plan=lead" className="bg-secondary text-primary font-black px-8 py-3.5 rounded-full shadow-[0_0_30px_rgba(16,185,129,0.4)] hover:scale-105 transition-all uppercase tracking-tight">Start Free Trial</Link>
+                    <div className="flex items-center gap-10">
+                        <Link href="/auth" className="text-white font-black text-[10px] uppercase tracking-[0.2em] hover:text-secondary transition-colors">Log in</Link>
+                        <Link href="/onboarding?plan=lead" className="glass-button-primary scale-90 hover:scale-100">Start Free Trial</Link>
                     </div>
                 </div>
             </nav>
 
             {/* Hero Section */}
-            <section className="relative pt-64 pb-40 px-8 overflow-hidden">
-                <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-24 relative z-10">
-                    <div className="flex-[1.2] text-left">
-                        <h1 className="text-6xl md:text-[6.5rem] font-black leading-[0.95] tracking-tighter text-white mb-10">
-                            <span className="text-secondary">ReAgentPro:</span> Elevate <br />
-                            Your Real Estate Business
+            <section className="relative pt-72 pb-48 px-10 overflow-hidden">
+                <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-32 relative z-10">
+                    <div className="flex-[1.4] text-left animate-in fade-in slide-in-from-left duration-1000">
+                        <div className="inline-flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest text-secondary mb-8">
+                            <ZapIcon className="w-3.5 h-3.5 fill-current" />
+                            Next-Gen Real Estate Ops
+                        </div>
+                        <h1 className="text-7xl md:text-[8rem] font-black leading-[0.85] tracking-tighter text-white mb-10">
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-emerald-200">ReAgentPro:</span> <br />
+                            Elevate Your <br />
+                            Business.
                         </h1>
                         <p className="text-slate-400 text-xl md:text-2xl font-medium mb-16 max-w-2xl leading-relaxed">
-                            The modern platform for agents, teams, and brokerages. Build your empire with AI-powered transparency and MLS deep-indexing.
+                            The elite infrastructure for modern agents, teams, and brokerages. <br className="hidden md:block" />
+                            Built with AI-powered transparency and deep-indexing as standard.
                         </p>
-                        <div className="flex flex-wrap items-center gap-6">
+                        <div className="flex flex-wrap items-center gap-8">
                             <Link href="/onboarding?plan=solo" className="glass-button-primary">
                                 Start Free Trial
                             </Link>
-                            <button className="glass-button-secondary flex items-center gap-3 font-bold">
+                            <button className="glass-button-secondary flex items-center gap-3">
                                 <Play className="w-5 h-5 fill-white" /> View Demo
                             </button>
                         </div>
                     </div>
 
-                    <div className="flex-1 relative">
-                        <div className="relative z-10 animate-float">
-                            <div className="rounded-[3rem] overflow-hidden group">
+                    <div className="flex-1 relative animate-in fade-in zoom-in duration-1000 delay-300">
+                        <div className="relative z-10 animate-float translate-x-12">
+                            <div className="scale-110">
                                 <Image
                                     src="/hero-graphic.png"
                                     alt="Hero Isometric Graphic"
-                                    width={1400}
-                                    height={1400}
-                                    className="w-full h-auto drop-shadow-[0_0_50px_rgba(16,185,129,0.2)]"
+                                    width={1600}
+                                    height={1600}
+                                    className="w-full h-auto drop-shadow-[0_0_100px_rgba(16,185,129,0.3)] filter contrast-125"
                                     priority
                                 />
                             </div>
                         </div>
-                        {/* Shadow/Glow under graphic */}
-                        <div className="absolute -bottom-20 left-1/2 -translate-x-1/2 w-[120%] h-20 bg-secondary/30 blur-[100px] opacity-60 rounded-full" />
+                        <div className="absolute -bottom-32 left-1/2 -translate-x-1/2 w-[140%] h-40 bg-secondary/20 blur-[150px] opacity-40 rounded-full" />
                     </div>
                 </div>
             </section>
 
             {/* Pricing Section */}
-            <section id="pricing" className="py-24 px-8 relative">
+            <section id="pricing" className="py-32 px-10 relative z-10">
                 <div className="max-w-7xl mx-auto">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-                        {PRICING_PLANS.map((plan) => (
+                    <div className="text-center mb-24 animate-in fade-in slide-in-from-bottom duration-700">
+                        <h2 className="text-[10px] font-black uppercase tracking-[0.4em] text-secondary mb-4">Pricing Ecosystem</h2>
+                        <p className="text-4xl font-black text-white tracking-tight">Scale your empire at any size.</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-10 items-stretch">
+                        {PRICING_PLANS.map((plan, index) => (
                             <div
                                 key={plan.name}
-                                className={`p-8 flex flex-col group ${plan.popular ? 'glass-card-emerald' : 'glass-card'}`}
+                                className={`p-10 flex flex-col group animate-in fade-in slide-in-from-bottom duration-1000 delay-${index * 200} ${plan.popular ? 'glass-card-emerald' : 'glass-card'}`}
                             >
-                                <div className="mb-10">
-                                    <h3 className="text-xl font-bold text-white mb-1">{plan.name}</h3>
-                                    <div className="flex items-baseline gap-1">
-                                        <span className="text-4xl font-black text-white">{plan.price === 'Custom' ? plan.price : `$${plan.price}`}</span>
-                                        {plan.price !== 'Custom' && <span className="text-slate-500 font-bold">/mo</span>}
+                                <div className="mb-12">
+                                    <div className="flex justify-between items-start mb-6">
+                                        <div className={`p-4 rounded-2xl ${plan.popular ? 'bg-secondary text-primary' : 'bg-white/5 text-slate-400'}`}>
+                                            <plan.icon className="w-8 h-8" />
+                                        </div>
+                                        {plan.popular && (
+                                            <span className="bg-secondary/20 text-secondary text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-secondary/30">Most Popular</span>
+                                        )}
                                     </div>
-                                    <p className="text-slate-500 text-sm mt-4 font-medium">{plan.description}</p>
+                                    <h3 className="text-2xl font-black text-white mb-2">{plan.name}</h3>
+                                    <div className="flex items-baseline gap-2">
+                                        <span className="text-5xl font-black text-white tracking-tighter">{plan.price === 'Custom' ? plan.price : `$${plan.price}`}</span>
+                                        {plan.price !== 'Custom' && <span className="text-slate-500 font-bold uppercase tracking-widest text-[10px]">/ month</span>}
+                                    </div>
+                                    <p className="text-slate-400 text-sm mt-4 font-bold">{plan.description}</p>
                                 </div>
 
-                                <div className="space-y-4 mb-12 flex-grow">
+                                <div className="space-y-5 mb-14 flex-grow">
                                     {plan.features.map((feature) => (
-                                        <div key={feature} className="flex items-center gap-3">
-                                            <div className="w-5 h-5 flex items-center justify-center">
-                                                <Check className="w-4 h-4 text-secondary/70" strokeWidth={3} />
+                                        <div key={feature} className="flex items-center gap-4">
+                                            <div className="w-6 h-6 flex items-center justify-center bg-white/5 rounded-full border border-white/10 group-hover:border-secondary/30 transition-colors">
+                                                <Check className={`w-3 h-3 ${plan.popular ? 'text-secondary font-black' : 'text-slate-500'}`} strokeWidth={4} />
                                             </div>
-                                            <span className="text-slate-400 text-sm font-medium">{feature}</span>
+                                            <span className="text-slate-400 text-sm font-bold tracking-tight group-hover:text-slate-200 transition-colors">{feature}</span>
                                         </div>
                                     ))}
                                 </div>
 
                                 <Link
                                     href={plan.slug === 'brokerage' ? '#' : `/onboarding?plan=${plan.slug}`}
-                                    className={`w-full py-4 rounded-xl font-black text-center transition-all ${plan.popular
-                                        ? 'bg-secondary text-primary shadow-lg shadow-secondary/20 hover:scale-[1.02]'
-                                        : 'bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10'
+                                    className={`w-full py-5 rounded-2xl font-black text-center transition-all duration-500 ${plan.popular
+                                        ? 'bg-secondary text-primary shadow-[0_20px_40px_-10px_rgba(16,185,129,0.3)] hover:scale-[1.05] hover:shadow-secondary/50'
+                                        : 'bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 hover:border-white/20'
                                         }`}
                                 >
                                     {plan.cta}
