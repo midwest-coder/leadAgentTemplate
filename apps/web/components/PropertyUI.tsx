@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Heart, X, Info, Calendar, SlidersHorizontal, MapPin, Sparkles, Send, CheckCircle2, Inbox, Calculator, DollarSign, Percent, ChevronDown, Share2, Link as LinkIcon, MessageSquare, Trash2 } from 'lucide-react';
+import { Heart, X, Calendar, MapPin, Sparkles, Send, CheckCircle2, Calculator, ChevronDown, Share2 } from 'lucide-react';
 import { Listing } from '../types';
 import { getListingInsights } from '../services/geminiService';
 
@@ -358,8 +358,8 @@ export const ListingDetails: React.FC<{
               {chatHistory.map((msg, i) => (
                 <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[85%] p-4 rounded-2xl text-sm font-medium leading-relaxed shadow-sm ${msg.role === 'user'
-                      ? 'bg-slate-900 text-white rounded-br-none'
-                      : 'bg-white text-slate-700 border border-slate-100 rounded-bl-none'
+                    ? 'bg-slate-900 text-white rounded-br-none'
+                    : 'bg-white text-slate-700 border border-slate-100 rounded-bl-none'
                     }`}>
                     {msg.text}
                   </div>
@@ -411,8 +411,8 @@ export const ListingDetails: React.FC<{
           <button
             onClick={handleInquiryToggle}
             className={`flex-1 py-4 rounded-2xl font-black text-sm shadow-xl transition-all flex items-center justify-center gap-2 ${inquirySuccess ? 'bg-emerald-500 text-white shadow-emerald-200' :
-                isInquired ? 'bg-red-50 text-red-500 border border-red-100 shadow-none hover:bg-red-100' :
-                  'bg-gradient-to-r from-blue-600 to-emerald-500 text-white shadow-emerald-100 hover:brightness-110 active:scale-95'
+              isInquired ? 'bg-red-50 text-red-500 border border-red-100 shadow-none hover:bg-red-100' :
+                'bg-gradient-to-r from-blue-600 to-emerald-500 text-white shadow-emerald-100 hover:brightness-110 active:scale-95'
               }`}
           >
             {inquirySuccess ? <><CheckCircle2 className="w-5 h-5" /> Sent</> : isInquired ? <><X className="w-5 h-5" /> Remove</> : 'Inquire Now'}

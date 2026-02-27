@@ -5,8 +5,8 @@ import React from 'react';
 import { Home, Search, Heart, User, LayoutDashboard, MessageCircle, Users, Target, Calendar } from 'lucide-react';
 import { AppRole } from '../types';
 
-export const TopNav = ({ role, onProfileClick, onInboxClick, user, brandData, hasUnread, activeTab }: {
-  role: _role,
+export const TopNav = ({ role: _role, onProfileClick, onInboxClick, user, brandData, hasUnread, activeTab }: {
+  role: AppRole,
   onProfileClick: () => void,
   onInboxClick?: () => void,
   user: any,
