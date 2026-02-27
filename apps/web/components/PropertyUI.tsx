@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Heart, X, Calendar, MapPin, Sparkles, Send, CheckCircle2, Calculator, ChevronDown, Share2 } from 'lucide-react';
+import { Heart, X, Calendar, MapPin, Sparkles, Send, CheckCircle2, Calculator, ChevronDown, Share2, Percent } from 'lucide-react';
 import { Listing } from '../types';
 import { getListingInsights } from '../services/geminiService';
 
