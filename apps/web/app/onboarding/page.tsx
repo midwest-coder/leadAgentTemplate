@@ -1,13 +1,12 @@
 "use client";
 
 import React from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Shield, ArrowRight, Loader2 } from 'lucide-react';
 import { createCheckoutSession } from '../actions/stripe';
 
 export default function OnboardingPage() {
     const searchParams = useSearchParams();
-    const router = useRouter();
     const plan = searchParams.get('plan') || 'solo';
     const [email, setEmail] = React.useState('');
     const [isLoading, setIsLoading] = React.useState(false);
