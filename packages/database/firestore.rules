@@ -17,7 +17,10 @@ service cloud.firestore {
     }
     
     function isFromOrg(orgId) {
-      return isAuthenticated() && request.auth.token.org_id == orgId;
+      return isAuthenticated() && (
+        request.auth.token.org_id == orgId ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.org_id == orgId
+      );
     }
 
     function isAdmin(orgId) {

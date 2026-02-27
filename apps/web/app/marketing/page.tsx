@@ -82,7 +82,7 @@ export default function MarketingPage() {
             </div>
 
             {/* Navigation */}
-            <nav className={`fixed top-0 w-full z-50 transition-all duration-500 ${isScrolled ? 'nav-frosted py-4' : 'bg-transparent py-10'}`}>
+            <nav className={`fixed top-0 w-full z-50 transition-all duration-500 ${isScrolled ? 'nav-frosted py-4' : 'bg-transparent py-4'}`}>
                 <div className="max-w-7xl mx-auto flex justify-between items-center px-10">
                     <div className="flex items-center gap-4 group cursor-pointer">
                         <div className="w-12 h-12 bg-secondary/10 rounded-2xl flex items-center justify-center border border-secondary/20 group-hover:bg-secondary/20 group-hover:border-secondary/40 transition-all duration-500 group-hover:rotate-12">
@@ -106,14 +106,14 @@ export default function MarketingPage() {
             </nav>
 
             {/* Hero Section */}
-            <section className="relative pt-72 pb-48 px-10 overflow-hidden">
+            <section className="relative pt-40 pb-24 px-10 overflow-hidden">
                 <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-32 relative z-10">
                     <div className="flex-[1.4] text-left animate-in fade-in slide-in-from-left duration-1000">
                         <div className="inline-flex items-center gap-3 bg-white/5 border border-white/10 px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest text-secondary mb-8">
                             <ZapIcon className="w-3.5 h-3.5 fill-current" />
                             Next-Gen Real Estate Ops
                         </div>
-                        <h1 className="text-7xl md:text-[8rem] font-black leading-[0.85] tracking-tighter text-white mb-10">
+                        <h1 className="text-5xl md:text-7xl font-black leading-[0.9] tracking-tighter text-white mb-10">
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-secondary to-emerald-200">ReAgentPro:</span> <br />
                             Elevate Your <br />
                             Business.
