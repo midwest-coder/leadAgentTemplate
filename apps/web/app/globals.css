@@ -30,7 +30,7 @@
   }
 
   .glass-card-emerald {
-    @apply bg-[#0f172a]/60 backdrop-blur-[60px] border border-secondary/60 rounded-[2.5rem] shadow-[0_0_100px_-20px_rgba(16, 185, 129, 0.7)] transition-all duration-500;
+    @apply bg-[#0f172a]/60 backdrop-blur-[60px] border border-secondary/60 rounded-[2.5rem] shadow-[0_0_100px_-20px_rgba(16,185,129,0.7)] transition-all duration-500;
   }
 
   .nav-frosted {
