@@ -7,8 +7,8 @@ import { collection, addDoc } from 'firebase/firestore';
  * Initiates a 14-day free trial for a new tenant.
  * Bypasses credit card requirement for the initial onboarding phase.
  */
-export async function startFreeTrial(planId: string, email: string) {
-    if (!email || !planId) {
+export async function startFreeTrial(planId: string, email: string, adminUid: string) {
+    if (!email || !planId || !adminUid) {
         throw new Error("Missing required provisioning parameters.");
     }
 
@@ -19,8 +19,18 @@ export async function startFreeTrial(planId: string, email: string) {
         const username = emailParts[0];
         if (!username) throw new Error("Invalid email prefix.");
 
-        const tenantName = username.charAt(0).toUpperCase() + username.slice(1) + " Agency";
         const subdomain = username.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+        // Check for subdomain uniqueness
+        const { getDocs, query, where } = await import('firebase/firestore');
+        const q = query(collection(db, 'tenants'), where('subdomain', '==', subdomain));
+        const querySnapshot = await getDocs(q);
+
+        if (!querySnapshot.empty) {
+            throw new Error(`The domain "${subdomain}" is already taken. Please try a different email or contact support.`);
+        }
+
+        const tenantName = username.charAt(0).toUpperCase() + username.slice(1) + " Agency";
 
         // Calculate trial end (14 days from now)
         const trialEndDate = new Date();
@@ -30,6 +40,7 @@ export async function startFreeTrial(planId: string, email: string) {
             name: tenantName,
             subdomain: subdomain,
             admin_email: email,
+            admin_uid: adminUid,
             plan: planId,
             status: 'trial',
             provisionedAt: new Date().toISOString(),
@@ -42,8 +53,11 @@ export async function startFreeTrial(planId: string, email: string) {
 
         return { success: true, subdomain };
     } catch (error: any) {
-        // Security: Log full error to server, return generic message to client
+        // Security: Log full error to server, return specific message to client
         console.error('Provisioning Error [startFreeTrial]:', error);
-        throw new Error("Unable to initialize your trial. Please contact support or try again later.");
+        const errorMessage = error.message.includes("already taken")
+            ? error.message
+            : "Unable to initialize your trial. Please contact support or try again later.";
+        throw new Error(errorMessage);
     }
 }

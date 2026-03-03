@@ -84,8 +84,10 @@ service cloud.firestore {
     match /tenants/{tenantId} {
       // Allow read for everyone (subdomain lookup)
       allow read: if true;
-      // Only Super Admins or the provisioning server (Stripe Webhook) can write
-      allow write: if isSuperAdmin();
+      // Allow unauthenticated creation for onboarding trials
+      allow create: if true;
+      // Only Super Admins or the provisioning server (Stripe Webhook) can update/delete
+      allow update, delete: if isSuperAdmin();
     }
 
     match /system_logs/{logId} {
